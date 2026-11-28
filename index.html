@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KisanVoice - Voice-First Farming Assistant</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Arial, sans-serif; background: #eef7ed; color: #18351d; }
+  main { max-width: 680px; margin: 40px auto; padding: 24px; }
+  .card { background: white; border-radius: 18px; padding: 28px; box-shadow: 0 8px 28px #173b2018; text-align: center; }
+  h1 { color: #188038; margin-bottom: 8px; }
+  .subtitle { color: #526653; line-height: 1.5; }
+  button, select { font-size: 16px; border-radius: 10px; padding: 13px 18px; margin: 8px 4px; }
+  button { border: 0; background: #188038; color: white; cursor: pointer; }
+  button:disabled { opacity: .6; cursor: wait; }
+  select { border: 1px solid #cbd9cb; background: white; }
+  .panel { margin-top: 18px; padding: 16px; background: #f4f8f2; border-radius: 12px; text-align: left; min-height: 82px; }
+  .label { font-weight: bold; color: #188038; }
+  .note { font-size: 13px; color: #667466; margin-top: 18px; line-height: 1.5; }
+</style>
+</head>
+<body>
+<main>
+  <section class="card">
+    <h1>🌾 KisanVoice</h1>
+    <div class="subtitle">Voice-First Farming Assistant for Indian Farmers</div>
+    <p>तुमचा प्रश्न मराठी किंवा हिंदीमध्ये बोला.</p>
+    <label for="language">भाषा निवडा / Choose language:</label><br>
+    <select id="language">
+      <option value="mr-IN">मराठी</option>
+      <option value="hi-IN">हिंदी</option>
+      <option value="en-IN">English</option>
+    </select><br>
+    <button id="speakButton" onclick="startVoice()">🎤 Speak Now</button>
+    <div class="panel">
+      <div class="label">Your Question / तुमचा प्रश्न</div>
+      <p id="question">अजून प्रश्न विचारलेला नाही.</p>
+    </div>
+    <div class="panel">
+      <div class="label">Assistant Response / उत्तर</div>
+      <p id="answer">नमस्कार शेतकरी मित्रांनो! मी KisanVoice आहे. तुम्हाला शेतीविषयी काय माहिती हवी आहे?</p>
+    </div>
+    <p class="note">टीप: हा प्राथमिक डेमो आहे. तो काही सामान्य प्रश्नांना नमुना उत्तरे देतो; प्रत्यक्ष हवामान, बाजारभाव किंवा रोगनिदानासाठी विश्वसनीय डेटा/API आणि कृषी तज्ज्ञांची पडताळणी आवश्यक आहे. आवाजाची सुविधा समर्थित ब्राउझरमध्ये आणि microphone permission दिल्यावरच चालेल.</p>
+  </section>
+</main>
+<script>
+function startVoice() {
+  const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!Recognition) {
+    document.getElementById('answer').textContent =
+      'तुमच्या browser मध्ये voice recognition उपलब्ध नाही. कृपया Chrome वापरून पाहा.';
+    return;
+  }
+  const button = document.getElementById('speakButton');
+  const recognition = new Recognition();
+  recognition.lang = document.getElementById('language').value;
+  recognition.interimResults = false;
+  recognition.maxAlternatives = 1;
+  button.disabled = true;
+  button.textContent = 'ऐकत आहे...';
+  recognition.onresult = function(event) {
+    const q = event.results[0][0].transcript;
+    document.getElementById('question').textContent = q;
+    const lower = q.toLowerCase();
+    let answer = 'या प्रश्नासाठी तुमच्या जवळच्या कृषी अधिकारी किंवा कृषी विज्ञान केंद्राचा सल्ला घ्या.';
+    if (lower.includes('पाणी') || lower.includes('सिंचाई') || lower.includes('पानी')) {
+      answer = 'पिकाला पाणी देण्यापूर्वी मातीतील ओलावा तपासा. पिकाचा प्रकार आणि वाढीचा टप्पा लक्षात घेऊन सिंचन करा.';
+    } else if (lower.includes('हवामान') || lower.includes('मौसम') || lower.includes('पाऊस') || lower.includes('बारिश')) {
+      answer = 'शेतीची कामे ठरवण्यापूर्वी आपल्या गावाचा अधिकृत हवामान अंदाज तपासा. हा डेमो थेट हवामान डेटा दाखवत नाही.';
+    } else if (lower.includes('खत') || lower.includes('उर्वरक')) {
+      answer = 'माती परीक्षणाच्या अहवालानुसारच खत निवडा आणि योग्य मात्रा वापरण्यासाठी कृषी तज्ज्ञांचा सल्ला घ्या.';
+    } else if (lower.includes('रोग') || lower.includes('कीड') || lower.includes('बीमारी') || lower.includes('कीड़ा')) {
+      answer = 'पिकावरील लक्षणांचे स्पष्ट फोटो घ्या आणि कृषी अधिकारी किंवा कृषी विज्ञान केंद्राकडून निदान करून घ्या. खात्रीशिवाय औषध फवारू नका.';
+    } else if (lower.includes('बाजारभाव') || lower.includes('भाव') || lower.includes('मंडी')) {
+      answer = 'आजचा अचूक बाजारभाव या डेमोमध्ये उपलब्ध नाही. जवळच्या APMC किंवा अधिकृत बाजारभाव सेवेत तपासा.';
+    } else if (lower.includes('पीक') || lower.includes('फसल')) {
+      answer = 'पीक निवडताना मातीचा प्रकार, पाणी उपलब्धता, हंगाम आणि स्थानिक कृषी सल्ला विचारात घ्या.';
+    }
+    document.getElementById('answer').textContent = answer;
+    if ('speechSynthesis' in window) {
+      const utterance = new SpeechSynthesisUtterance(answer);
+      utterance.lang = recognition.lang;
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(utterance);
+    }
+  };
+  recognition.onerror = function(event) {
+    document.getElementById('answer').textContent =
+      'आवाज ओळखता आला नाही (' + event.error + '). Microphone permission आणि internet connection तपासा.';
+  };
+  recognition.onend = function() {
+    button.disabled = false;
+    button.textContent = '🎤 Speak Now';
+  };
+  recognition.start();
+}
+</script>
+</body>
+</html>
